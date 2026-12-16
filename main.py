@@ -1,6 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from schemas.ProcessingRequestRead import ReqRead
+from schemas.ProcessingRequestCreate import ReqCreate
 import db_temporarily as db
+from datetime import datetime, timezone
 
 app = FastAPI()
 
@@ -11,7 +13,20 @@ def health():
 
 @app.get("/requests/{request_id}", response_model=ReqRead)
 def read_request(request_id: int):
-    return db.db[request_id]
+    try:
+        return db.db[request_id]
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Запрос не найден")
 
 
-#@app.put("/requests/{request_id}", response_model=ReqRead)
+@app.post("/requests", response_model=ReqRead, status_code=201)
+def create_request(request: ReqCreate) -> ReqRead:
+    next_id:int = max(db.db.keys(), default=0) + 1
+
+    record = ReqRead(id=next_id, title=request.title,
+        description=request.description,
+    date=datetime.now(timezone.utc)
+    )
+
+    db.db[next_id] = record
+    return record
