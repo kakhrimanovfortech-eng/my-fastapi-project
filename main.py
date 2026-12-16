@@ -12,3 +12,6 @@ def health():
 @app.get("/requests/{request_id}", response_model=ReqRead)
 def read_request(request_id: int):
     return db.db[request_id]
+
+
+#@app.put("/requests/{request_id}", response_model=ReqRead)
