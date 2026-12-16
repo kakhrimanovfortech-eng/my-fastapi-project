@@ -1,6 +1,7 @@
 from pydantic import BaseModel
+from datetime import datetime
 
-class ProcessingRequestRead(BaseModel):
+class ReqRead(BaseModel):
     title: str
     description: str
-    date: str | None
+    date: datetime | None
