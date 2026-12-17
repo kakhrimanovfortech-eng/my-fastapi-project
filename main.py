@@ -1,10 +1,13 @@
-from fastapi import FastAPI, HTTPException
-from schemas.ProcessingRequestRead import ReqRead
-from schemas.ProcessingRequestCreate import ReqCreate
-import db_temporarily as db
 from datetime import datetime, timezone
 
+from fastapi import FastAPI, HTTPException
+
+import db_temporarily as db
+from schemas.ProcessingRequestCreate import ProcessingRequestCreate as ReqCreate
+from schemas.ProcessingRequestRead import ProcessingRequestRead as ReqRead
+
 app = FastAPI()
+
 
 @app.get("/health")
 def health():
@@ -21,11 +24,13 @@ def read_request(request_id: int):
 
 @app.post("/requests", response_model=ReqRead, status_code=201)
 def create_request(request: ReqCreate) -> ReqRead:
-    next_id:int = max(db.db.keys(), default=0) + 1
+    next_id: int = max(db.db.keys(), default=0) + 1
 
-    record = ReqRead(id=next_id, title=request.title,
+    record = ReqRead(
+        id=next_id,
+        title=request.title,
         description=request.description,
-    date=datetime.now(timezone.utc)
+        date=datetime.now(timezone.utc),
     )
 
     db.db[next_id] = record
