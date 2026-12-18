@@ -6,19 +6,19 @@ db: dict[int, ReqRead] = {
     1: ReqRead(
         id=1,
         title="Книга",
-        description="Та самая первая книга Дж. Р.Р. Мартина, выпущенная в печать!",
-        date=datetime.now(timezone.utc),
+        text="Та самая первая книга Дж. Р.Р. Мартина, выпущенная в печать!",
+        created_at=datetime.now(timezone.utc),
     ),
     2: ReqRead(
         id=2,
         title="Ручка",
-        description="Ручка как ручка, иногда протекает",
-        date=datetime.now(timezone.utc),
+        text="Ручка как ручка, иногда протекает",
+        created_at=datetime.now(timezone.utc),
     ),
     3: ReqRead(
-        id=3, title="Молоко", description="Белое...", date=datetime.now(timezone.utc)
+        id=3, title="Молоко", text="Белое...", created_at=datetime.now(timezone.utc)
     ),
     4: ReqRead(
-        id=4, title="Дневник", description="Закрыт", date=datetime.now(timezone.utc)
+        id=4, title="Дневник", text="Закрыт", created_at=datetime.now(timezone.utc)
     ),
 }

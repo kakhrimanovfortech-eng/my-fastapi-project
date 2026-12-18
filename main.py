@@ -23,15 +23,18 @@ def read_request(request_id: int):
 
 
 @app.post("/requests", response_model=ReqRead, status_code=201)
-def create_request(request: ReqCreate) -> ReqRead:
+def create_request(request: ReqCreate) -> ReqRead | None:
     next_id: int = max(db.db.keys(), default=0) + 1
+
+    format_title: str = request.title.strip()
 
     record = ReqRead(
         id=next_id,
-        title=request.title,
-        description=request.description,
-        date=datetime.now(timezone.utc),
+        title=format_title,
+        text=request.text,
+        created_at=datetime.now(timezone.utc),
     )
 
     db.db[next_id] = record
+
     return record
