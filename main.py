@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
 
-import db_temporarily as db
+from repositories import ProcessingRequest as db
 from schemas.ProcessingRequestCreate import ProcessingRequestCreate as ReqCreate
 from schemas.ProcessingRequestRead import ProcessingRequestRead as ReqRead
 
