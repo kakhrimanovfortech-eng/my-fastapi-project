@@ -1,18 +1,24 @@
-from schemas.ProcessingRequestRead import ReqRead
-from datetime import datetime
+from datetime import datetime, timezone
 
+from schemas.ProcessingRequestRead import ProcessingRequestRead as ReqRead
 
 db: dict[int, ReqRead] = {
-    1: ReqRead(title="Книга", description="Та самая первая книга Дж. Р.Р. Мартина, выпущенная в печать!", date=datetime.now()),
-    2: ReqRead(title="Ручка", description="Ручка как ручка, иногда протекает", date=datetime.now()),
+    1: ReqRead(
+        id=1,
+        title="Книга",
+        text="Та самая первая книга Дж. Р.Р. Мартина, выпущенная в печать!",
+        created_at=datetime.now(timezone.utc),
+    ),
+    2: ReqRead(
+        id=2,
+        title="Ручка",
+        text="Ручка как ручка, иногда протекает",
+        created_at=datetime.now(timezone.utc),
+    ),
     3: ReqRead(
-        title="Молоко",
-        description="Белое...",
-        date=datetime.now()
+        id=3, title="Молоко", text="Белое...", created_at=datetime.now(timezone.utc)
     ),
     4: ReqRead(
-        title="Дневник",
-        description="Закрыт",
-        date=datetime.now()
+        id=4, title="Дневник", text="Закрыт", created_at=datetime.now(timezone.utc)
     ),
 }
