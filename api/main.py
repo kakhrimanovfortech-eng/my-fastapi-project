@@ -1,12 +1,25 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.database import engine, create_tables, get_session
 from repositories import ProcessingRequest as db
 from schemas.ProcessingRequestCreate import ProcessingRequestCreate as ReqCreate
 from schemas.ProcessingRequestRead import ProcessingRequestRead as ReqRead
+from service.request_service import RequestService as ReqService
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await create_tables(engine)
+    print("Таблицы готовы.")
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/health")
@@ -15,9 +28,13 @@ def health():
 
 
 @app.get("/requests/{request_id}", response_model=ReqRead)
-def read_request(request_id: int):
+async def read_request(
+    request_id: int,
+    session: AsyncSession = Depends(get_session),
+):
+    service = ReqService(session)
     try:
-        return db.db[request_id]
+        return await service.get_item(request_id)
     except KeyError:
         raise HTTPException(status_code=404, detail="Запрос не найден")
 

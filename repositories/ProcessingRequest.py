@@ -1,11 +1,11 @@
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession
 
-URL_DB = "postgresql+psycopg2://postgres:user@localhost:5432/DB"
-
-engine = create_async_engine(URL_DB)
+from repositories.Table_Request import Requests
 
 
-class ProcessingRequest:
-    """Класс-запрос"""
+class RequestRepository:
+    def __init__(self, session: AsyncSession):
+        self.session = session
 
-    pass
+    async def get_by_id(self, request_id: int) -> Requests | None:
+        return await self.session.get(Requests, request_id)
