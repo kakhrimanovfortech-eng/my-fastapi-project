@@ -5,13 +5,12 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
     AsyncSession,
-    AsyncEngine,
 )
 
 from core.config import URL_DB
 
 try:
-    engine = create_async_engine(
+    async_engine = create_async_engine(
         URL_DB,
         pool_pre_ping=True,
     )
@@ -24,7 +23,7 @@ except ModuleNotFoundError as e:
 
 # Фабрика сессий
 AsyncSessionFactory = async_sessionmaker(
-    engine,
+    async_engine,
     class_=AsyncSession,
     expire_on_commit=False,  # объекты не «протухают» после commit
     autoflush=False,  # контроль сброса на диск берём на себя
@@ -40,15 +39,3 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
-
-
-async def create_tables(engine_: AsyncEngine) -> None:
-    """
-    Создаёт все таблицы, описанные в моделях, в базе данных.
-    Использует run_sync для выполнения синхронного метода create_all
-    внутри асинхронного соединения.
-    """
-    from repositories.Table_Request import Base
-
-    async with engine_.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)

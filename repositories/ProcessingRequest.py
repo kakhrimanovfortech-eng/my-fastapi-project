@@ -9,3 +9,16 @@ class RequestRepository:
 
     async def get_by_id(self, request_id: int) -> Requests | None:
         return await self.session.get(Requests, request_id)
+
+    async def create(self, request: Requests):
+        self.session.add(request)
+        await self.session.flush()
+        return await self.session.commit()
+
+    ###DANGER ZONE
+    async def delete_all_entries(self):
+        await self.session.delete(Requests)
+        await self.session.flush()
+        return await self.session.commit()
+
+    ###

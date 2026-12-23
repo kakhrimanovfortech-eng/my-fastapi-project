@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class ProcessingRequestRead(BaseModel):
@@ -24,3 +24,5 @@ class ProcessingRequestRead(BaseModel):
         default=datetime.now(timezone.utc),
         description="Дата записи",
     )
+
+    model_config = ConfigDict(from_attributes=True)
