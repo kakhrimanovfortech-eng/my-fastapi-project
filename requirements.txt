@@ -61,3 +61,6 @@ black==26.12.0
 sqlalchemy
 
 alembic
+pytest
+faker
+pytest-asyncio

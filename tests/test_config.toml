@@ -1,0 +1,13 @@
+# pyproject.toml
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+
+markers = [
+    "api: HTTP-тесты через ASGI-клиент",
+    "service: юнит-тесты сервисного слоя",
+    "database: тесты работы с БД",
+    "other: стресс-тесты и нагрузочные сценарии",
+]

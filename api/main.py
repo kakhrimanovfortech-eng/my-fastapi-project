@@ -22,8 +22,8 @@ async def read_request(
     service = ReqService(session)
     try:
         return await service.get_item(request_id)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="Запрос не найден")
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Запрос не найден") from exc
 
 
 @app.post("/requests", response_model=ReqRead, status_code=201)
