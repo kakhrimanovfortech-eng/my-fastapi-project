@@ -39,3 +39,16 @@ async def create_request(
     )
 
     return await service.write(record)
+
+
+# @app.get("/del/{switcher}")
+# async def delete_request(
+#    switcher: int,
+#    session: AsyncSession = Depends(get_session),
+# ):
+#    if switcher:
+#        service = ReqService(session)
+#        await service.delete_all_entries()
+#        return {"status": "deleted"}
+
+#    return {"status": "skipped"}

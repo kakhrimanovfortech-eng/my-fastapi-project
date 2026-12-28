@@ -1,3 +1,4 @@
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from repositories.Table_Request import Requests
@@ -12,13 +13,11 @@ class RequestRepository:
 
     async def create(self, request: Requests):
         self.session.add(request)
-        await self.session.flush()
-        return await self.session.commit()
+        await self.session.commit()
 
     ###DANGER ZONE
     async def delete_all_entries(self):
-        await self.session.delete(Requests)
-        await self.session.flush()
-        return await self.session.commit()
+        await self.session.execute(delete(Requests))
+        await self.session.commit()
 
     ###
