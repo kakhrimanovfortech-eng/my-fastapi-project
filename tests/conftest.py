@@ -1,18 +1,48 @@
+import shutil
+
 import pytest
 import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+from pytest_alembic.config import Config
+from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
     AsyncSession,
 )
 from sqlalchemy.pool import StaticPool
+from testcontainers.community.postgres import PostgresContainer
 
+from api.main import app
+from core.database import get_session
 from repositories.Table_Request import Base
-from tests.generator import (
-    boundary_title_values,
-    boundary_text_values,
+from tests.generators import (
+    title_boundary_values,
+    text_boundary_values,
     random_request_payload,
 )
+
+HAS_DOCKER = shutil.which("docker") is not None
+
+
+@pytest.fixture
+def alembic_config():
+    return Config()
+
+
+@pytest.fixture(scope="session")
+def alembic_pg():
+    if not HAS_DOCKER:
+        pytest.skip("Docker недоступен — тесты миграций на PostgreSQL пропущены")
+    with PostgresContainer("postgres:16-alpine") as pg:
+        yield pg
+
+
+@pytest.fixture
+def alembic_engine(alembic_pg):
+    engine = create_engine(alembic_pg.get_connection_url())
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
@@ -25,12 +55,14 @@ def make_payload():
     return _make
 
 
-@pytest.fixture(params=boundary_title_values(), ids=lambda v: f"len={len(v)}")
+@pytest.fixture(
+    params=title_boundary_values(), ids=lambda v: f"len={len(v)}-{v[:10]!r}"
+)
 def boundary_title(request):
     return request.param
 
 
-@pytest.fixture(params=boundary_text_values(), ids=lambda v: f"len={len(v)}")
+@pytest.fixture(params=text_boundary_values(), ids=lambda v: f"len={len(v)}-{v[:10]!r}")
 def boundary_text(request):
     return request.param
 
@@ -53,3 +85,17 @@ async def session(engine):
     maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with maker() as s:
         yield s
+
+
+@pytest_asyncio.fixture
+async def client(session):
+    async def _override_get_session():
+        yield session
+
+    app.dependency_overrides[get_session] = _override_get_session
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        yield ac
+
+    app.dependency_overrides.clear()

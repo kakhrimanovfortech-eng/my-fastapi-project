@@ -1,13 +1,16 @@
-# pyproject.toml
 [tool.pytest]
-minversion = "9.0"
+minversion = "9.2"
 testpaths = ["tests"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
+pythonpath = ["."]
 
 markers = [
     "api: HTTP-тесты через ASGI-клиент",
     "service: юнит-тесты сервисного слоя",
     "database: тесты работы с БД",
-    "other: стресс-тесты и нагрузочные сценарии",
+    "alembic: миграции"
 ]
+
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

@@ -17,7 +17,7 @@ def random_request_payload(seed: int | None = None) -> dict:
     }
 
 
-def boundary_values(max_length: int = 150) -> list:
+def title_boundary_values(max_length: int = 150) -> list:
     """Граничные значения для строкового поля"""
     return [
         "",  # пустая строка
@@ -31,14 +31,18 @@ def boundary_values(max_length: int = 150) -> list:
     ]
 
 
-def boundary_title_values() -> list:
-    """Граничные значения для строкового поля title."""
-    return boundary_values(150)
-
-
-def boundary_text_values() -> list:
-    """Граничные значения для строкового поля title."""
-    return boundary_values(10_000)
+def text_boundary_values(max_length: int = 10_000) -> list:
+    """Граничные значения для строкового поля"""
+    return [
+        "",  # пустая строка
+        " ",  # пробел
+        "a",  # один символ
+        "a" * max_length,  # ровно максимум
+        "a" * (max_length + 1),  # на один больше максимума
+        "a" * (max_length - 1),  # на один меньше
+        "'; DROP TABLE requests;--",  # спецсимволы / инъекция
+        "\x00\x01\x02",  # нулевые байты
+    ]
 
 
 def missing_field_payloads() -> list[dict]:

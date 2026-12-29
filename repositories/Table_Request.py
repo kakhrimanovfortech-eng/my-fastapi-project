@@ -1,9 +1,10 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    BIGINT,
     DateTime,
     String,
+    BigInteger,
+    Integer,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -14,7 +15,11 @@ class Base(DeclarativeBase):
 
 class Requests(Base):
     __tablename__ = "Requests"
-    id: Mapped[int] = mapped_column(BIGINT, primary_key=True)
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        primary_key=True,
+        autoincrement=True,
+    )
     text: Mapped[str] = mapped_column(String(10_000), nullable=False)
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False)

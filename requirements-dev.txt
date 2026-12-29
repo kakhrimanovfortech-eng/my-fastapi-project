@@ -1,0 +1,12 @@
+-r requirements.txt
+
+pytest>=9.2
+pytest-asyncio>=1.5
+pytest-json-report>=1.5
+pytest-cov>=5.0
+pytest-mock>=3.12
+faker>=40.0
+aiosqlite>=0.20
+black>=26.0
+pytest-alembic>=0.13.2
+testcontainers

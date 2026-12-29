@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MARKERS = ["api", "service", "database", "other"]
+MARKERS = ["api", "service", "database", "alembic"]
 REPORT_DIR = Path("reports")
 REPORT_DIR.mkdir(exist_ok=True)
 
@@ -22,6 +22,9 @@ def run_marker(marker: str) -> dict:
         f"--json-report-file={report_file}",
         "-q",
     ]
+    if marker == "alembic":
+        cmd.append("--test-alembic")
+
     proc = subprocess.run(cmd)
 
     if report_file.exists():
